@@ -4,6 +4,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.IOCase;
+import org.apache.commons.io.filefilter.FileFilterUtils;
+import org.apache.commons.io.filefilter.IOFileFilter;
+import org.apache.commons.io.filefilter.TrueFileFilter;
 import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
 import org.lamisplus.fileuploadserver.repository.SyncFileRepository;
 import org.lamisplus.fileuploadserver.utils.AESUtil;
@@ -45,6 +49,7 @@ public class SyncFileService {
     private final SyncFileRepository repository;
     private final FileUtility fileUtility;
     private final DataSource dataSource;
+    public static final String ALGORITHM = "AES";
     private static final String SERVER_DIR_RAW = System.getProperty("user.dir") + "/uploads/raw/";
     private static final String SERVER_DIR_DECRYPTED = System.getProperty("user.dir") + "/uploads/decrypted/";
     private static final String SYNC_KEY_SERVER_URL = "http://localhost:8080/api/v1/facility-key/decrypt-key";
@@ -78,7 +83,9 @@ public class SyncFileService {
 
                 //loop through all the extracted files
                 File file = new File(target.toString());
-                Collection<File> files = FileUtils.listFiles(file, null, false);
+                IOFileFilter notInfoFilter = FileFilterUtils.notFileFilter(
+                        FileFilterUtils.suffixFileFilter("_decrypted.json", IOCase.SYSTEM));
+                Collection<File> files = FileUtils.listFiles(file, notInfoFilter, TrueFileFilter.INSTANCE);
                 for(File jsonFile : files){
                     String encryptedFileName = jsonFile.toString();
 
@@ -97,8 +104,8 @@ public class SyncFileService {
                         syncFile.setCreateDate(LocalDateTime.now());
                         Save(syncFile);
 
-                        //save file content
-                        SaveFileContent(decryptedFileName);
+                        //save file content in DB
+                        //SaveFileContent(decryptedFileName);
                     }
                 }
             }
@@ -137,18 +144,18 @@ public class SyncFileService {
     private String decryptFile(String encryptedFileName, String decryptionKey)
             throws NoSuchPaddingException, IllegalBlockSizeException, NoSuchAlgorithmException, InvalidKeySpecException, BadPaddingException, IOException, InvalidKeyException {
         String decryptedFileName = encryptedFileName.replace(".json", "_decrypted.json");
-//        try {
-//            SecretKey secretKey = AESUtil.getPrivateAESKeyFromDB(decryptionKey);
-//            log.info("started decrypting...");
-//            AESUtil.decryptFile(ALGORITHM, secretKey, AESUtil.generateIv(),
-//                    new File(encryptedFileName), new File(decryptedFileName));
-//            log.info("done decrypting...");
-//            return decryptedFileName;
-//        } catch (GeneralSecurityException | IOException e) {
-//            e.printStackTrace();
-//            throw e;
-//        }
-        return encryptedFileName;
+        try {
+            SecretKey secretKey = AESUtil.getPrivateAESKeyFromDB(decryptionKey);
+            log.info("started decrypting "+ new File(decryptedFileName).getName());
+            AESUtil.decryptFile(ALGORITHM, secretKey, AESUtil.generateIv(),
+                    new File(encryptedFileName), new File(decryptedFileName));
+            log.info("done decrypting...");
+            return decryptedFileName;
+        } catch (GeneralSecurityException | IOException e) {
+            e.printStackTrace();
+            throw e;
+        }
+        //return encryptedFileName;
     }
 
     private void SaveFileContent(String filePath){
@@ -173,7 +180,7 @@ public class SyncFileService {
     private static String getTableName(String jsonFilePath) {
         String fileName = new File(jsonFilePath).getName();
         //remove the date and .json extension to get tableName
-        return fileName.replace("_decrypted", "").substring(0, fileName.length()-20);
+        return fileName.substring(0, fileName.length()-30);
     }
 
     private void saveToDatabase(String tableName, List<JsonNode> jsonNodes) {
@@ -221,7 +228,15 @@ public class SyncFileService {
                 case Types.BOOLEAN:
                     ps.setBoolean(index, value.asBoolean());
                     break;
-                // Handle other data types as needed
+                case Types.DATE:
+                    ps.setDate(index, java.sql.Date.valueOf(value.asText()));
+                    break;
+                case Types.TIMESTAMP:
+                    ps.setTimestamp(index, java.sql.Timestamp.valueOf(value.asText()));
+                    break;
+                case Types.OTHER:
+                    ps.setObject(index, value.asText(), Types.OTHER);
+                    break;
                 default:
                     ps.setObject(index, value.asText(), columnType);
             }
