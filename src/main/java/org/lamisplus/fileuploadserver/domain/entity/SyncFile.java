@@ -26,6 +26,9 @@ public class SyncFile {
     @Column(name = "file_name", nullable = false)
     private String fileName;
 
+    @Column(name = "decrypted_file_name", nullable = false)
+    private String decryptedFileName;
+
     @Column(name = "encryption_key", nullable = false)
     private String encryptionKey;
 
@@ -34,6 +37,12 @@ public class SyncFile {
 
     @Column(name = "facility_id", nullable = false)
     private String facilityId;
+
+    @Column(name = "history_id", nullable = false)
+    private String historyId;
+
+    @Column(name = "tracker_id", nullable = false)
+    private String trackerId;
 
     @Column(name = "create_date", nullable = false)
     private LocalDateTime createDate;

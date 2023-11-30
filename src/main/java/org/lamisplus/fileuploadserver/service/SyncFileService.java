@@ -4,55 +4,49 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.IOCase;
-import org.apache.commons.io.filefilter.FileFilterUtils;
-import org.apache.commons.io.filefilter.IOFileFilter;
-import org.apache.commons.io.filefilter.TrueFileFilter;
 import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
 import org.lamisplus.fileuploadserver.repository.SyncFileRepository;
 import org.lamisplus.fileuploadserver.utils.AESUtil;
 import org.lamisplus.fileuploadserver.utils.FileUtility;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-import org.apache.commons.io.FileUtils;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
 import javax.sql.DataSource;
-import java.io.*;
+import java.io.BufferedOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.GeneralSecurityException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.sql.*;
 import java.time.LocalDateTime;
-import java.util.*;
-import java.io.File;
-import java.sql.Connection;
-import java.sql.DriverManager;
-
-import static sun.security.x509.CertificateAlgorithmId.ALGORITHM;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class SyncFileService {
     private final SyncFileRepository repository;
-    private final FileUtility fileUtility;
     private final DataSource dataSource;
+
+    @Autowired
+    private Environment env;
     public static final String ALGORITHM = "AES";
     private static final String SERVER_DIR_RAW = System.getProperty("user.dir") + "/uploads/raw/";
-    private static final String SERVER_DIR_DECRYPTED = System.getProperty("user.dir") + "/uploads/decrypted/";
-    private static final String SYNC_KEY_SERVER_URL = "http://localhost:8080/api/v1/facility-key/decrypt-key";
     private static final int SELECT_SQL = 1;
     private static final int INSERT_SQL = 2;
 
@@ -63,57 +57,42 @@ public class SyncFileService {
         return repository.save(syncFile);
     }
 
-    public String importFile(MultipartFile multipartFile, String facilityId, String encryptionKey) {
+    public String importFile(byte[] data, String facilityId, String encryptionKey,
+                             String fileName, String historyId, String trackerId) {
         String message = "";
-        boolean isProcessed = false;
         log.info("Initializing data import");
-        String zippedFileName = SERVER_DIR_RAW + multipartFile.getOriginalFilename();
+        String encryptedFileName = SERVER_DIR_RAW + fileName;
 
-        File inputFile = new File(zippedFileName);
+        File inputFile = new File(encryptedFileName);
         try (BufferedOutputStream outputStream = new BufferedOutputStream(new FileOutputStream(inputFile))) {
-            try{
-                byte[] data = multipartFile.getBytes();
+            try {
                 outputStream.write(data);
                 outputStream.close();
 
-                //Unzip the file
-                Path source = Paths.get(zippedFileName);
-                Path target = Paths.get(zippedFileName.replace(".zip", ""));
-                fileUtility.unzipFile(source, target);
+                //Decrypt file
+                String decryptionKey = GetDecryptionKey(facilityId, encryptionKey);
+                String decryptedFileName = decryptFile(encryptedFileName, decryptionKey);
 
-                //loop through all the extracted files
-                File file = new File(target.toString());
-                IOFileFilter notInfoFilter = FileFilterUtils.notFileFilter(
-                        FileFilterUtils.suffixFileFilter("_decrypted.json", IOCase.SYSTEM));
-                Collection<File> files = FileUtils.listFiles(file, notInfoFilter, TrueFileFilter.INSTANCE);
-                for(File jsonFile : files){
-                    String encryptedFileName = jsonFile.toString();
+                //save file information
+                SyncFile syncFile = new SyncFile();
+                syncFile.setFileName(encryptedFileName);
+                syncFile.setDecryptedFileName(decryptedFileName);
+                syncFile.setEncryptionKey(encryptionKey);
+                syncFile.setProcessed(false);
+                syncFile.setFacilityId(facilityId);
+                syncFile.setHistoryId(historyId);
+                syncFile.setTrackerId(trackerId);
+                syncFile.setCreateDate(LocalDateTime.now());
+                Save(syncFile);
 
-                    if(!jsonFile.getName().equals("data.json")){
-                        //Decrypt file
-                        String decryptionKey = GetDecryptionKey(facilityId, encryptionKey);
-                        String decryptedFileName = decryptFile(encryptedFileName, decryptionKey);
-                        isProcessed = true;
-
-                        //save file information
-                        SyncFile syncFile = new SyncFile();
-                        syncFile.setFileName(encryptedFileName);
-                        syncFile.setEncryptionKey(encryptionKey);
-                        syncFile.setProcessed(isProcessed);
-                        syncFile.setFacilityId(facilityId);
-                        syncFile.setCreateDate(LocalDateTime.now());
-                        Save(syncFile);
-
-                        //save file content in DB
-                        //SaveFileContent(decryptedFileName);
-                    }
-                }
+                //save file content in DB
+                //SaveFileContent(decryptedFileName);
             }
             catch(Exception e){
                 e.printStackTrace();
             }
 
-            message = "File import completed successfully.";
+            message = "File saved successfully.";
         }
         catch (Exception exception) {
             log.error(exception.getMessage());
@@ -128,7 +107,7 @@ public class SyncFileService {
                 URLEncoder.encode(facilityId, java.nio.charset.StandardCharsets.UTF_8),
                 URLEncoder.encode(encryptedText, java.nio.charset.StandardCharsets.UTF_8));
 
-        String endpoint = SYNC_KEY_SERVER_URL + queryParams;
+        String endpoint = env.getProperty("lamisplus.key-server-url") + queryParams;
 
         HttpClient httpClient = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()

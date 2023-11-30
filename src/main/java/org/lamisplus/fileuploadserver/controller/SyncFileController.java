@@ -19,10 +19,13 @@ public class SyncFileController {
         return service.Save(syncFile);
     }
 
-    @PostMapping(value = "/import")
-    public String importFile(MultipartFile file,
-                               @RequestParam("facilityId") String facilityId,
-                               @RequestParam("encryptionKey") String encryptionKey) {
-        return service.importFile(file, facilityId, encryptionKey);
+    @PostMapping(value = "/import/{datimId}/{historyId}/{trackerId}/{fileName}/{generationKey}")
+    public String importFile(@PathVariable("datimId") String datimId,
+                             @PathVariable("historyId") String historyId,
+                             @PathVariable("trackerId") String trackerId,
+                             @PathVariable("fileName") String fileName,
+                             @PathVariable("generationKey") String generationKey,
+                             @RequestBody byte[] data) {
+        return service.importFile(data, datimId, generationKey, fileName, historyId, trackerId);
     }
 }
