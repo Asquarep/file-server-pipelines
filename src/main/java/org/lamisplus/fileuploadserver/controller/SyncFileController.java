@@ -4,8 +4,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
 import org.lamisplus.fileuploadserver.service.SyncFileService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 
 @Slf4j
 @RestController
@@ -27,5 +30,16 @@ public class SyncFileController {
                              @PathVariable("generationKey") String generationKey,
                              @RequestBody byte[] data) {
         return service.importFile(data, datimId, generationKey, fileName, historyId, trackerId);
+    }
+
+    @PostMapping("/receive-data/{datimId}/{history}/{tracker}/{fileName}")
+    public String receiveDataFromAPI(@RequestHeader("version")  String version,
+                                                     @RequestHeader("genkey")  String genKey,
+                                                     @PathVariable String datimId,
+                                                     @PathVariable String history,
+                                                     @PathVariable String tracker,
+                                                     @PathVariable String fileName,
+                                                     @RequestBody byte[] data) throws IOException {
+        return service.importFile(data, datimId, genKey, fileName, history, tracker);
     }
 }
