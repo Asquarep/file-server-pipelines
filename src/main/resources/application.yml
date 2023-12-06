@@ -9,13 +9,13 @@ springdoc:
 spring:
   servlet:
     multipart:
-      max-file-size: 100MB
-      max-request-size: 100MB
+      max-file-size: 300MB
+      max-request-size: 300MB
   datasource:
     driver-class-name: org.postgresql.Driver
     username: postgres
     password: emeka
-    url: jdbc:postgresql://localhost:5432/FALETI
+    url: jdbc:postgresql://localhost:5432/kjsdds
     hibernate:
       ddl-auto: none
       event.merge.entry_copy_observer: allow
@@ -39,6 +39,6 @@ logging:
   request-response:
     enabled: true
   file:
-    path: application-debug
+    path: file-upload-debug
 lamisplus:
   key-server-url: http://localhost:8080/api/v1/facility-key/decrypt-key

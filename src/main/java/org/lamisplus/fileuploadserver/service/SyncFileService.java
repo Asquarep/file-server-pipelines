@@ -4,10 +4,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FileUtils;
 import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
 import org.lamisplus.fileuploadserver.repository.SyncFileRepository;
 import org.lamisplus.fileuploadserver.utils.AESUtil;
-import org.lamisplus.fileuploadserver.utils.FileUtility;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
@@ -26,6 +26,9 @@ import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.GeneralSecurityException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -35,6 +38,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+
+import static org.lamisplus.fileuploadserver.utils.ConstantUtil.TEMP_SERVER_DIR;
 
 @Service
 @RequiredArgsConstructor
@@ -46,7 +51,7 @@ public class SyncFileService {
     @Autowired
     private Environment env;
     public static final String ALGORITHM = "AES";
-    private static final String SERVER_DIR_RAW = System.getProperty("user.dir") + "/uploads/raw/";
+    //private static final String SERVER_DIR_RAW = System.getProperty("user.dir") + "/uploads/raw/";
     private static final int SELECT_SQL = 1;
     private static final int INSERT_SQL = 2;
 
@@ -57,11 +62,25 @@ public class SyncFileService {
         return repository.save(syncFile);
     }
 
-    public String importFile(byte[] data, String facilityId, String encryptionKey,
+    private String createDirectory(String datimId) {
+        Path path = Paths.get(TEMP_SERVER_DIR + datimId + File.separator);
+        log.info("path {}", path);
+        if(!Files.exists(path)) {
+            try {
+                Files.createDirectories(path);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        return path.toString();
+    }
+
+    public String importFile(byte[] data, String datimId, String encryptionKey,
                              String fileName, String historyId, String trackerId) {
         String message = "";
         log.info("Initializing data import");
-        String encryptedFileName = SERVER_DIR_RAW + fileName;
+        String encryptedFileName = createDirectory(datimId) + File.separator + fileName;
+        log.info("encryptedFileName {}", encryptedFileName);
 
         File inputFile = new File(encryptedFileName);
         try (BufferedOutputStream outputStream = new BufferedOutputStream(new FileOutputStream(inputFile))) {
@@ -70,20 +89,21 @@ public class SyncFileService {
                 outputStream.close();
 
                 //Decrypt file
-                String decryptionKey = GetDecryptionKey(facilityId, encryptionKey);
-                String decryptedFileName = decryptFile(encryptedFileName, decryptionKey);
+                //String decryptionKey = GetDecryptionKey(datimId, encryptionKey);
+                //String decryptedFileName = decryptFile(encryptedFileName, decryptionKey);
 
                 //save file information
                 SyncFile syncFile = new SyncFile();
                 syncFile.setFileName(encryptedFileName);
-                syncFile.setDecryptedFileName(decryptedFileName);
+                syncFile.setDecryptedFileName(fileName);
                 syncFile.setEncryptionKey(encryptionKey);
                 syncFile.setProcessed(false);
-                syncFile.setFacilityId(facilityId);
+                syncFile.setFacilityId(datimId);
                 syncFile.setHistoryId(historyId);
                 syncFile.setTrackerId(trackerId);
                 syncFile.setCreateDate(LocalDateTime.now());
                 Save(syncFile);
+                message = "File saved successfully.";
 
                 //save file content in DB
                 //SaveFileContent(decryptedFileName);
@@ -91,14 +111,12 @@ public class SyncFileService {
             catch(Exception e){
                 e.printStackTrace();
             }
-
-            message = "File saved successfully.";
         }
         catch (Exception exception) {
             log.error(exception.getMessage());
+            exception.printStackTrace();
             message = exception.getMessage();
         }
-
         return message;
     }
 

@@ -1,0 +1,10 @@
+package org.lamisplus.fileuploadserver.utils;
+
+import java.text.SimpleDateFormat;
+
+public class ConstantUtil {
+    public static final String TEMP_BASE_DIR = System.getProperty("user.dir");
+    public static final String TEMP_BATCH_DIR = TEMP_BASE_DIR + "/batch/temp/";
+    public static final String TEMP_SERVER_DIR = TEMP_BASE_DIR + "/server/temp/";
+    public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyyMMddHHmmss");
+}
