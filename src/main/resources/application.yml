@@ -15,7 +15,7 @@ spring:
     driver-class-name: org.postgresql.Driver
     username: postgres
     password: emeka
-    url: jdbc:postgresql://localhost:5432/kjsdds
+    url: jdbc:postgresql://localhost:5432/sync-file-server
     hibernate:
       ddl-auto: none
       event.merge.entry_copy_observer: allow
