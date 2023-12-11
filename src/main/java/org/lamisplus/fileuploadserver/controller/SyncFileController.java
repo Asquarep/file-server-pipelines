@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
 import org.lamisplus.fileuploadserver.service.SyncFileService;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -17,11 +16,6 @@ import java.io.IOException;
 public class SyncFileController {
     private final SyncFileService service;
 
-    @PostMapping(value = "")
-    public SyncFile save(@RequestBody SyncFile syncFile) {
-        return service.Save(syncFile);
-    }
-
     @PostMapping(value = "/import/{datimId}/{historyId}/{trackerId}/{fileName}/{generationKey}")
     public String importFile(@PathVariable("datimId") String datimId,
                              @PathVariable("historyId") String historyId,
@@ -29,6 +23,17 @@ public class SyncFileController {
                              @PathVariable("fileName") String fileName,
                              @PathVariable("generationKey") String generationKey,
                              @RequestBody byte[] data) {
+        return service.importFile(data, datimId, generationKey, fileName, historyId, trackerId);
+    }
+
+    @PostMapping(value = "/import-old")
+    public String importFile(MultipartFile file,
+                             @RequestParam("datimId") String datimId,
+                             @RequestParam("historyId") String historyId,
+                             @RequestParam("trackerId") String trackerId,
+                             @RequestParam("fileName") String fileName,
+                             @RequestParam("generationKey") String generationKey) throws IOException {
+        byte[] data = file.getBytes();
         return service.importFile(data, datimId, generationKey, fileName, historyId, trackerId);
     }
 
@@ -41,5 +46,11 @@ public class SyncFileController {
                                                      @PathVariable String fileName,
                                                      @RequestBody byte[] data) throws IOException {
         return service.importFile(data, datimId, genKey, fileName, history, tracker);
+    }
+
+    @GetMapping(value = "/file-processing-status")
+    public SyncFile getFileProcessingStatus(@RequestParam("facilityId") String facilityId,
+                                            @RequestParam("fileName") String fileName) {
+        return service.findByFacilityIdAndFileName(facilityId, fileName);
     }
 }

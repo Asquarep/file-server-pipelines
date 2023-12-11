@@ -62,6 +62,10 @@ public class SyncFileService {
         return repository.save(syncFile);
     }
 
+    public SyncFile findByFacilityIdAndFileName(String facilityId, String fileName){
+        return repository.findSyncFileByFacilityIdAndFileName(facilityId, fileName);
+    }
+
     private String createDirectory(String datimId) {
         Path path = Paths.get(TEMP_SERVER_DIR + datimId + File.separator);
         log.info("path {}", path);
@@ -89,34 +93,36 @@ public class SyncFileService {
                 outputStream.close();
 
                 //Decrypt file
-                //String decryptionKey = GetDecryptionKey(datimId, encryptionKey);
-                //String decryptedFileName = decryptFile(encryptedFileName, decryptionKey);
+                String decryptionKey = GetDecryptionKey(datimId, encryptionKey);
+                String decryptedFileName = decryptFile(encryptedFileName, decryptionKey);
+
+                //save file content in DB
+                boolean processed = SaveFileContent(decryptedFileName);
 
                 //save file information
                 SyncFile syncFile = new SyncFile();
-                syncFile.setFileName(encryptedFileName);
-                syncFile.setDecryptedFileName(fileName);
+                syncFile.setFileName(new File(encryptedFileName).getName());
+                syncFile.setDecryptedFileName(new File(decryptedFileName).getName());
                 syncFile.setEncryptionKey(encryptionKey);
-                syncFile.setProcessed(false);
+                syncFile.setProcessed(processed);
                 syncFile.setFacilityId(datimId);
                 syncFile.setHistoryId(historyId);
                 syncFile.setTrackerId(trackerId);
                 syncFile.setCreateDate(LocalDateTime.now());
-                Save(syncFile);
-                message = "File saved successfully.";
-
-                //save file content in DB
-                //SaveFileContent(decryptedFileName);
+                syncFile.setId(java.util.UUID.randomUUID());
+                repository.save(syncFile);
             }
             catch(Exception e){
                 e.printStackTrace();
             }
+
+            message = "File saved successfully.";
         }
         catch (Exception exception) {
             log.error(exception.getMessage());
-            exception.printStackTrace();
             message = exception.getMessage();
         }
+
         return message;
     }
 
@@ -155,7 +161,7 @@ public class SyncFileService {
         //return encryptedFileName;
     }
 
-    private void SaveFileContent(String filePath){
+    private boolean SaveFileContent(String filePath){
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             JsonNode rootNode = objectMapper.readTree(new File(filePath));
@@ -169,8 +175,11 @@ public class SyncFileService {
 
             // Process in batch
             saveToDatabase(tableName, jsonNodes);
+
+            return true;
         } catch (Exception e) {
             e.printStackTrace();
+            return false;
         }
     }
 
@@ -191,8 +200,13 @@ public class SyncFileService {
             ResultSetMetaData metaData = preparedStatement2.getMetaData();
 
             for (JsonNode jsonNode : jsonNodes) {
-                setParameterValue(preparedStatement, metaData, jsonNode);
-                preparedStatement.addBatch(); // Add each statement to the batch
+                try {
+                    setParameterValue(preparedStatement, metaData, jsonNode);
+                    preparedStatement.addBatch(); // Add each statement to the batch
+                }
+                catch (Exception e){
+                    e.printStackTrace();
+                }
             }
 
             // Execute the batch
@@ -208,35 +222,52 @@ public class SyncFileService {
 
         for (JsonNode value : valueNode) {
             int columnType = metaData.getColumnType(index);
-            switch (columnType) {
-                case Types.VARCHAR:
-                case Types.CHAR:
-                    ps.setString(index, value.asText());
-                    break;
-                case Types.INTEGER:
-                    ps.setInt(index, value.asInt());
-                    break;
-                case Types.BIGINT:
-                    ps.setLong(index, value.asLong());
-                    break;
-                case Types.DOUBLE:
-                    ps.setDouble(index, value.asDouble());
-                    break;
-                case Types.BOOLEAN:
-                    ps.setBoolean(index, value.asBoolean());
-                    break;
-                case Types.DATE:
-                    ps.setDate(index, java.sql.Date.valueOf(value.asText()));
-                    break;
-                case Types.TIMESTAMP:
-                    ps.setTimestamp(index, java.sql.Timestamp.valueOf(value.asText()));
-                    break;
-                case Types.OTHER:
-                    ps.setObject(index, value.asText(), Types.OTHER);
-                    break;
-                default:
-                    ps.setObject(index, value.asText(), columnType);
+
+            try {
+                switch (columnType) {
+                    case Types.VARCHAR:
+                    case Types.CHAR:
+                        ps.setString(index, value.asText());
+                        break;
+                    case Types.INTEGER:
+                        ps.setInt(index, value.asInt());
+                        break;
+                    case Types.BIGINT:
+                        ps.setLong(index, value.asLong());
+                        break;
+                    case Types.DOUBLE:
+                        ps.setDouble(index, value.asDouble());
+                        break;
+                    case Types.BIT, Types.BOOLEAN:
+                        ps.setBoolean(index, value.asBoolean());
+                        break;
+                    case Types.DATE:
+                        if (value.toString().trim().length()==0) {
+                            ps.setDate(index, null);
+                        }
+                        else{
+                            ps.setDate(index, java.sql.Date.valueOf(value.asText()));
+                        }
+                        break;
+                    case Types.TIMESTAMP:
+                        if (value.toString().trim().length()==0) {
+                            ps.setDate(index, null);
+                        }
+                        else {
+                            ps.setTimestamp(index, java.sql.Timestamp.valueOf(value.asText()));
+                        }
+                        break;
+                    case Types.OTHER:
+                        ps.setObject(index, value, Types.OTHER);
+                        break;
+                    default:
+                        ps.setObject(index, value.asText(), columnType);
+                }
             }
+            catch (Exception e){
+                e.printStackTrace();
+            }
+
             index++;
         }
     }
