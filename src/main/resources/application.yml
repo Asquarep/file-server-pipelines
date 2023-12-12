@@ -40,5 +40,3 @@ logging:
     enabled: true
   file:
     path: file-upload-debug
-lamisplus:
-  key-server-url: http://localhost:8080/api/v1/facility-key/decrypt-key

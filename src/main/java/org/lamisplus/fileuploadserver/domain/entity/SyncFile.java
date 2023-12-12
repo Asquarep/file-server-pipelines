@@ -20,7 +20,7 @@ import java.util.UUID;
 @AllArgsConstructor
 public class SyncFile {
     @Id
-    @Column(name = "id", nullable = false)
+    @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
 
     @Column(name = "file_name", nullable = false)
@@ -33,7 +33,7 @@ public class SyncFile {
     private String encryptionKey;
 
     @Column(name = "processed", nullable = false)
-    private Boolean processed;
+    private Integer processed;
 
     @Column(name = "facility_id", nullable = false)
     private String facilityId;
@@ -44,6 +44,10 @@ public class SyncFile {
     @Column(name = "tracker_id", nullable = false)
     private String trackerId;
 
-    @Column(name = "create_date", nullable = false)
-    private LocalDateTime createDate;
+    @Column(name = "create_date", nullable = false, updatable = false)
+    private LocalDateTime createDate = LocalDateTime.now();
+
+    @Column(name = "modified_date", nullable = false)
+    private LocalDateTime modifiedDate = LocalDateTime.now();
+
 }

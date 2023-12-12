@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
 import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
 import org.lamisplus.fileuploadserver.repository.SyncFileRepository;
 import org.lamisplus.fileuploadserver.utils.AESUtil;
@@ -40,6 +39,7 @@ import java.util.Iterator;
 import java.util.List;
 
 import static org.lamisplus.fileuploadserver.utils.ConstantUtil.TEMP_SERVER_DIR;
+import static org.lamisplus.fileuploadserver.utils.ConstantUtil.UN_PROCESSED;
 
 @Service
 @RequiredArgsConstructor
@@ -93,18 +93,18 @@ public class SyncFileService {
                 outputStream.close();
 
                 //Decrypt file
-                String decryptionKey = GetDecryptionKey(datimId, encryptionKey);
-                String decryptedFileName = decryptFile(encryptedFileName, decryptionKey);
+                //String decryptionKey = getDecryptionKey(datimId, encryptionKey);
+                //String decryptedFileName = decryptFile(encryptedFileName, decryptionKey);
 
                 //save file content in DB
-                boolean processed = SaveFileContent(decryptedFileName);
+                //boolean processed = false; //saveFileContent(decryptedFileName);
 
                 //save file information
                 SyncFile syncFile = new SyncFile();
                 syncFile.setFileName(new File(encryptedFileName).getName());
-                syncFile.setDecryptedFileName(new File(decryptedFileName).getName());
+                syncFile.setDecryptedFileName(new File(encryptedFileName).getName());
                 syncFile.setEncryptionKey(encryptionKey);
-                syncFile.setProcessed(processed);
+                syncFile.setProcessed(UN_PROCESSED);
                 syncFile.setFacilityId(datimId);
                 syncFile.setHistoryId(historyId);
                 syncFile.setTrackerId(trackerId);
@@ -126,7 +126,7 @@ public class SyncFileService {
         return message;
     }
 
-    private String GetDecryptionKey(String facilityId, String encryptedText) throws IOException, InterruptedException {
+    private String getDecryptionKey(String facilityId, String encryptedText) throws IOException, InterruptedException {
         String queryParams = String.format("?facilityId=%s&encryptedMsg=%s",
                 URLEncoder.encode(facilityId, java.nio.charset.StandardCharsets.UTF_8),
                 URLEncoder.encode(encryptedText, java.nio.charset.StandardCharsets.UTF_8));
@@ -161,7 +161,7 @@ public class SyncFileService {
         //return encryptedFileName;
     }
 
-    private boolean SaveFileContent(String filePath){
+    private boolean saveFileContent(String filePath){
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             JsonNode rootNode = objectMapper.readTree(new File(filePath));

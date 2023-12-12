@@ -2,8 +2,8 @@ spring:
     datasource:
         driver-class-name: org.postgresql.Driver
         username: postgres
-        password: 12345
-        url: jdbc:postgresql://localhost:5432/koro
+        password: emeka
+        url: jdbc:postgresql://localhost:5432/sync-file-server
         hibernate:
             ddl-auto: none
             event.merge.entry_copy_observer: allow
@@ -24,3 +24,5 @@ spring:
             hibernate.enable_lazy_load_no_trans: true
 server:
     port: 8282
+lamisplus:
+    key-server-url: http://localhost:8383/api/v1/facility-key/decrypt-key
