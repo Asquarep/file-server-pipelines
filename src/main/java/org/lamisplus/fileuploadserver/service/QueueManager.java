@@ -51,7 +51,7 @@ public class QueueManager {
     private static final int SELECT_SQL = 1;
     private static final int INSERT_SQL = 2;
 
-    @Scheduled(fixedDelay = 10000)
+    //@Scheduled(fixedDelay = 10000)
     public void process() {
         log.info("Starting processing...");
         List<SyncFile> syncFiles = repository.findAllSyncFilesByProcessed(UN_PROCESSED);
