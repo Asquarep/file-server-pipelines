@@ -51,7 +51,7 @@ public class QueueManager {
     private static final int SELECT_SQL = 1;
     private static final int INSERT_SQL = 2;
 
-    //@Scheduled(fixedDelay = 10000)
+    @Scheduled(fixedDelay = 10000)
     public void process() {
         log.info("Starting processing...");
         List<SyncFile> syncFiles = repository.findAllSyncFilesByProcessed(UN_PROCESSED);
@@ -84,8 +84,8 @@ public class QueueManager {
             log.info("Decrypted file ... {}", decryptedFileName);
 
             //save file content in DB
-            saveFileContent(decryptedFileName);
-            log.info("Saved file to database ... {}", decryptedFileName);
+            //saveFileContent(decryptedFileName);
+            //log.info("Saved file to database ... {}", decryptedFileName);
 
             //save file information
             syncFile.setProcessed(PROCESSED);
@@ -95,9 +95,8 @@ public class QueueManager {
                  InvalidKeySpecException | BadPaddingException | InvalidKeyException e) {
             e.printStackTrace();
             throw new RuntimeException(e);
-        }finally {
-            if(decryptedFileName != null) FileUtils.deleteQuietly(new File(decryptedFileName));
         }
+
         log.info("Finished processing file ... {}", syncFile.getFileName());
 
     }
