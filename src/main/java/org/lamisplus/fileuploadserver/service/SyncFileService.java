@@ -45,6 +45,7 @@ import static org.lamisplus.fileuploadserver.utils.ConstantUtil.UN_PROCESSED;
 @RequiredArgsConstructor
 @Slf4j
 public class SyncFileService {
+    public static final int PROCESSED = 2;
     private final SyncFileRepository repository;
     private final DataSource dataSource;
 
@@ -64,6 +65,10 @@ public class SyncFileService {
 
     public SyncFile findByFacilityIdAndFileName(String facilityId, String fileName){
         return repository.findSyncFileByFacilityIdAndFileName(facilityId, fileName);
+    }
+
+    public List<SyncFile> findAllForFacilityAndDate(String facilityId){
+        return repository.findAllForFacilityAndDate(facilityId, PROCESSED);
     }
 
     private String createDirectory(String datimId) {

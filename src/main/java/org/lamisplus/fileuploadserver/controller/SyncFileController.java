@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -49,8 +51,7 @@ public class SyncFileController {
     }
 
     @GetMapping(value = "/file-processing-status")
-    public SyncFile getFileProcessingStatus(@RequestParam("facilityId") String facilityId,
-                                            @RequestParam("fileName") String fileName) {
-        return service.findByFacilityIdAndFileName(facilityId, fileName);
+    public List<SyncFile> getFileProcessingStatus(@RequestParam("facilityId") String facilityId) {
+        return service.findAllForFacilityAndDate(facilityId);
     }
 }
