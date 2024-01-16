@@ -51,7 +51,7 @@ public class QueueManager {
     private static final int SELECT_SQL = 1;
     private static final int INSERT_SQL = 2;
 
-    @Scheduled(fixedDelay = 10000)
+    @Scheduled(fixedRate = 150000) //15,0000 milliseconds = 15 minutes
     public void process() {
         log.info("Starting processing...");
         List<SyncFile> syncFiles = repository.findAllSyncFilesByProcessed(UN_PROCESSED);

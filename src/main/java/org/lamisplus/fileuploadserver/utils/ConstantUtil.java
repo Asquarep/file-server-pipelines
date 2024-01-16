@@ -9,5 +9,5 @@ public class ConstantUtil {
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyyMMddHHmmss");
     public static final int UN_PROCESSED = 0;
     public static final int PROCESSED = 1;
-    public static final int QUEUED_FOR_PROCESSING = 2;
+    public static final int QUEUED_FOR_PROCESSING = -1;
 }
