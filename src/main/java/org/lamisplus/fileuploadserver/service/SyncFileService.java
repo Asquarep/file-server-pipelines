@@ -4,7 +4,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.lamisplus.fileuploadserver.domain.dto.CentralPartnerMappingProjection;
 import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
+import org.lamisplus.fileuploadserver.repository.CentralPartnerMappingRepository;
 import org.lamisplus.fileuploadserver.repository.SyncFileRepository;
 import org.lamisplus.fileuploadserver.utils.AESUtil;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +50,7 @@ public class SyncFileService {
     public static final int PROCESSED = 2;
     private final SyncFileRepository repository;
     private final DataSource dataSource;
+    private final CentralPartnerMappingRepository centralPartnerMappingRepository;
 
     @Autowired
     private Environment env;
@@ -192,6 +195,10 @@ public class SyncFileService {
         String fileName = new File(jsonFilePath).getName();
         //remove the date and .json extension to get tableName
         return fileName.substring(0, fileName.length()-30);
+    }
+
+    public List<CentralPartnerMappingProjection> getFacilityPatientCount() {
+        return centralPartnerMappingRepository.getFacilityPatientCount();
     }
 
     private void saveToDatabase(String tableName, List<JsonNode> jsonNodes) {

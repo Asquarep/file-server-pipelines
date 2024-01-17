@@ -2,6 +2,7 @@ package org.lamisplus.fileuploadserver.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.lamisplus.fileuploadserver.domain.dto.CentralPartnerMappingProjection;
 import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
 import org.lamisplus.fileuploadserver.service.SyncFileService;
 import org.springframework.web.bind.annotation.*;

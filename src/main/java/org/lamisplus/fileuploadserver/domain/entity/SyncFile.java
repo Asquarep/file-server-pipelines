@@ -50,4 +50,25 @@ public class SyncFile {
     @Column(name = "modified_date", nullable = false)
     private LocalDateTime modifiedDate = LocalDateTime.now();
 
+    @Column(name = "ingest_start_time")
+    private LocalDateTime ingestStartTime;
+
+    @Column(name = "ingest_end_time")
+    private LocalDateTime ingestEndTime;
+
+    @Column(name = "ingest_file_name")
+    private String ingestFileName;
+
+    @Column(name = "ingest_table_name")
+    private String ingestTableName;
+
+    @Column(name = "ingest_status_check")
+    private String ingestStatusCheck;
+
+    @Column(name = "json_rec_count")
+    private Integer jsonRecordCount;
+
+    @Column(name = "ingest_error_message")
+    private String ingestErrorMessage;
+
 }
