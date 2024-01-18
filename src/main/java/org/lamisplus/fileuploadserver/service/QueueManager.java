@@ -20,6 +20,8 @@ import javax.crypto.SecretKey;
 import javax.sql.DataSource;
 import java.io.File;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -51,7 +53,7 @@ public class QueueManager {
     private static final int SELECT_SQL = 1;
     private static final int INSERT_SQL = 2;
 
-    @Scheduled(fixedRate = 150000) //15,0000 milliseconds = 15 minutes
+    @Scheduled(fixedRate = 10000) //1,0000 milliseconds = 1 minutes
     public void process() {
         log.info("Starting processing...");
         List<SyncFile> syncFiles = repository.findAllSyncFilesByProcessed(UN_PROCESSED);
@@ -94,11 +96,26 @@ public class QueueManager {
         } catch (IOException | InterruptedException | NoSuchPaddingException | IllegalBlockSizeException | NoSuchAlgorithmException |
                  InvalidKeySpecException | BadPaddingException | InvalidKeyException e) {
             e.printStackTrace();
+            if(getPrintStack(e).contains("bad key is used during decryption")){
+                syncFile.setIngestErrorMessage(DECRYPTION_ERROR_MSG);
+            } else{
+                syncFile.setIngestErrorMessage(ERROR_MSG);
+            }
+            syncFile.setProcessed(ERROR_WHILE_PROCESSING);
+            repository.save(syncFile);
             throw new RuntimeException(e);
         }
-
         log.info("Finished processing file ... {}", syncFile.getFileName());
 
+    }
+
+    private String getPrintStack(Exception e){
+        StringWriter sw = new StringWriter();
+        PrintWriter pw = new PrintWriter(sw);
+        e.printStackTrace(pw);
+        String stackTrace = sw.toString(); // stack trace as a string
+        pw.close();
+        return stackTrace;
     }
     public Path getFileToProcess(SyncFile syncFile){
         if(syncFile != null){

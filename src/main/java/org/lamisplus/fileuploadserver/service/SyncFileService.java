@@ -71,7 +71,7 @@ public class SyncFileService {
     }
 
     public List<SyncFile> findAllForFacilityAndDate(String facilityId){
-        return repository.findAllForFacilityAndDate(facilityId, PROCESSED);
+        return repository.findAllForFacilityAndDate(facilityId, UN_PROCESSED);
     }
 
     private String createDirectory(String datimId) {

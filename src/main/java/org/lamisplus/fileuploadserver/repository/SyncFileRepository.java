@@ -13,13 +13,14 @@ public interface SyncFileRepository extends JpaRepository<SyncFile, UUID> {
     SyncFile findSyncFileByFacilityIdAndFileName(String facilityId, String fileName);
 
     @Query(value = "SELECT * FROM sync_file " +
-            "WHERE facility_id=?1 AND processed=?2", nativeQuery = true)
+        "WHERE facility_id=?1 AND processed != ?2", nativeQuery = true)
     List<SyncFile> findAllForFacilityAndDate(String facilityId, Integer status);
 
     Optional<SyncFile> findByProcessed(int processed);
 
 
     @Query(value = "SELECT * FROM sync_file " +
-            "WHERE facility_id = (SELECT facility_id FROM sync_file WHERE processed=?1 ORDER BY create_date ASC LIMIT 1)", nativeQuery = true)
+            "WHERE facility_id = (SELECT facility_id FROM sync_file WHERE processed=?1 ORDER BY create_date ASC LIMIT 1) " +
+            "AND processed=?1", nativeQuery = true)
     List<SyncFile> findAllSyncFilesByProcessed(int processed);
 }

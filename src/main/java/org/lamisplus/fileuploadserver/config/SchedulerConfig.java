@@ -30,7 +30,7 @@ public class SchedulerConfig implements SchedulingConfigurer {
     /**
      * Sets the pool size
      */
-    private final int POOL_SIZE = 30;
+    private final int POOL_SIZE = 50;
 
     /**
      * Configures the scheduler to allow multiple pools

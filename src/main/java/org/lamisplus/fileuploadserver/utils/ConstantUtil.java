@@ -10,4 +10,10 @@ public class ConstantUtil {
     public static final int UN_PROCESSED = 0;
     public static final int PROCESSED = 1;
     public static final int QUEUED_FOR_PROCESSING = -1;
+
+    public static final int ERROR_WHILE_PROCESSING = -2;
+    public static final String ERROR_MSG = "Error while processing";
+
+
+    public static final String DECRYPTION_ERROR_MSG = "Error while processing - Check facility key used for Encryption";
 }
