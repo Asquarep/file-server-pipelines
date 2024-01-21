@@ -100,14 +100,7 @@ public class SyncFileService {
                 outputStream.write(data);
                 outputStream.close();
 
-                //Decrypt file
-                //String decryptionKey = getDecryptionKey(datimId, encryptionKey);
-                //String decryptedFileName = decryptFile(encryptedFileName, decryptionKey);
 
-                //save file content in DB
-                //boolean processed = false; //saveFileContent(decryptedFileName);
-
-                //save file information
                 SyncFile syncFile = new SyncFile();
                 syncFile.setFileName(new File(encryptedFileName).getName());
                 syncFile.setDecryptedFileName(new File(encryptedFileName).getName());

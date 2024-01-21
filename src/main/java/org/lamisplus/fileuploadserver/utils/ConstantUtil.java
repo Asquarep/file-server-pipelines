@@ -15,5 +15,5 @@ public class ConstantUtil {
     public static final String ERROR_MSG = "Error while processing";
 
 
-    public static final String DECRYPTION_ERROR_MSG = "Error while processing - Check facility key used for Encryption";
+    public static final String DECRYPTION_ERROR_MSG = "Error while decrypting";
 }
