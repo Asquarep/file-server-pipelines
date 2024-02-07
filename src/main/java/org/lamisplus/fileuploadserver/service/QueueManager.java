@@ -62,10 +62,6 @@ public class QueueManager {
         facilities = new ArrayList<>();
         List<SyncFile> syncFiles = repository.findAllSyncFilesByProcessed(UN_PROCESSED);
         log.info("Starting processing... file size {}", syncFiles.size());
-        if(syncFiles != null && !syncFiles.isEmpty()) {
-            facilities = centralPartnerMappingRepository
-                    .getDatimIds(syncFiles.stream().findFirst().get().getFacilityId());
-        }
         //put on queue
         syncFiles = syncFiles.stream()
                 .map(syncFile -> {
@@ -80,13 +76,13 @@ public class QueueManager {
             repository.saveAll(syncFiles);
         }
         syncFiles.parallelStream().forEach(syncFile-> {
-            FACILITY_ID = syncFile.getFacilityId();
+            /*FACILITY_ID = */syncFile.getFacilityId();
             processFile(syncFile);
         });
     }
 
     public void processFile(SyncFile syncFile){
-
+        if(syncFile.getFileName().contains("meta_data"))return;
         //get file for processing...
         Path filePath = getFileToProcess(syncFile);
         String decryptionKey;
@@ -98,36 +94,29 @@ public class QueueManager {
             decryptedFileName = decryptFile(filePath.toString(), decryptionKey);
             log.info("Decrypted file ... {}", decryptedFileName);
 
-            //save file content in DB
-            //saveFileContent(decryptedFileName);
-            //log.info("Saved file to database ... {}", decryptedFileName);
-
             //save file information
             syncFile.setProcessed(PROCESSED);
             repository.save(syncFile);
 
-        } catch (IOException | InterruptedException e){
-            syncFile.setIngestErrorMessage(e.getMessage().substring(0, 900));
-            syncFile.setProcessed(ERROR_WHILE_PROCESSING);
-            syncFile.setDecryptedFileName(getPrintStack(e));
-            log.error("Error while decrypting is {}", e.getMessage());
-            repository.save(syncFile);
+        } catch (IOException e) {
+            catchingError(syncFile, e);
+        }catch (InterruptedException e){
+            catchingError(syncFile, e);
         } catch(NoSuchPaddingException | IllegalBlockSizeException | NoSuchAlgorithmException |
                  InvalidKeySpecException | BadPaddingException | InvalidKeyException e) {
-            if(facilities != null && !facilities.isEmpty()){
-                syncFile.setFacilityId(facilities.get(0));
-                facilities.remove(0);
-                processFile(syncFile);
-            }
-            syncFile.setIngestErrorMessage(e.getMessage().substring(0, 900));
-            syncFile.setProcessed(ERROR_WHILE_PROCESSING);
-            //syncFile.setDecryptedFileName(getPrintStack(e));
-            log.error("Error while decrypting is {}", e.getMessage());
-            repository.save(syncFile);
-            //throw new RuntimeException(e);
+            catchingError(syncFile, e);
+        } catch (Exception e){
+            catchingError(syncFile, e);
         }
         log.info("Finished processing file ... {}", syncFile.getFileName());
 
+    }
+
+    private void catchingError(SyncFile syncFile, Exception e){
+        syncFile.setIngestErrorMessage(e.getMessage());
+        syncFile.setProcessed(ERROR_WHILE_PROCESSING);
+        log.error("Error while decrypting is {}", e.getMessage());
+        repository.save(syncFile);
     }
 
     private String getPrintStack(Exception e){
@@ -140,7 +129,7 @@ public class QueueManager {
     }
     public Path getFileToProcess(SyncFile syncFile){
         if(syncFile != null){
-            return Path.of(TEMP_SERVER_DIR + File.separator + (FACILITY_ID != null || !FACILITY_ID.isEmpty() ? FACILITY_ID : syncFile.getFacilityId()) + File.separator + syncFile.getDecryptedFileName());
+            return Path.of(TEMP_SERVER_DIR + File.separator +  syncFile.getFacilityId() + File.separator + syncFile.getDecryptedFileName());
         }
         return null;
     }
