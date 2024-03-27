@@ -33,3 +33,5 @@ build/
 ### VS Code ###
 .vscode/
 /server/
+/file-upload-debug/
+/application-debug/
