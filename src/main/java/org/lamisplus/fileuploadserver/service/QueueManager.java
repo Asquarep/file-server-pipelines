@@ -102,8 +102,17 @@ public class QueueManager {
             catchingError(syncFile, e);
         }catch (InterruptedException e){
             catchingError(syncFile, e);
-        } catch(NoSuchPaddingException | IllegalBlockSizeException | NoSuchAlgorithmException |
-                 InvalidKeySpecException | BadPaddingException | InvalidKeyException e) {
+        } catch(NoSuchPaddingException e) {
+            catchingError(syncFile, e);
+        }catch (InvalidKeyException e){
+            catchingError(syncFile, e);
+        }catch (BadPaddingException e){
+            catchingError(syncFile, e);
+        } catch (InvalidKeySpecException e){
+            catchingError(syncFile, e);
+        }catch (NoSuchAlgorithmException e){
+            catchingError(syncFile, e);
+        } catch (IllegalBlockSizeException e){
             catchingError(syncFile, e);
         } catch (Exception e){
             catchingError(syncFile, e);
