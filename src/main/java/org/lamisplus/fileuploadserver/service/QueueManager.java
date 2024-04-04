@@ -162,20 +162,15 @@ public class QueueManager {
     }
 
     private String decryptFile(String encryptedFileName, String decryptionKey)
-            throws NoSuchPaddingException, IllegalBlockSizeException, NoSuchAlgorithmException, InvalidKeySpecException, BadPaddingException, IOException, InvalidKeyException {
+            throws NoSuchPaddingException, IllegalBlockSizeException, NoSuchAlgorithmException,
+            InvalidKeySpecException, BadPaddingException, IOException, InvalidKeyException {
         String decryptedFileName = encryptedFileName.replace(".json", "_decrypted.json");
-        try {
-            SecretKey secretKey = AESUtil.getPrivateAESKeyFromDB(decryptionKey);
-            log.info("started decrypting "+ new File(decryptedFileName).getName());
-            AESUtil.decryptFile(ALGORITHM, secretKey, AESUtil.generateIv(),
-                    new File(encryptedFileName), new File(decryptedFileName));
-            log.info("done decrypting...");
-            return decryptedFileName;
-        } catch (GeneralSecurityException | IOException e) {
-            e.printStackTrace();
-            throw e;
-        }
-        //return encryptedFileName;
+        SecretKey secretKey = AESUtil.getPrivateAESKeyFromDB(decryptionKey);
+        log.info("started decrypting "+ new File(decryptedFileName).getName());
+        AESUtil.decryptFile(ALGORITHM, secretKey, AESUtil.generateIv(),
+                new File(encryptedFileName), new File(decryptedFileName));
+        log.info("done decrypting...");
+        return decryptedFileName;
     }
 
     private boolean saveFileContent(String filePath){
