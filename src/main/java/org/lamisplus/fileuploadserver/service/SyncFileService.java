@@ -70,12 +70,12 @@ public class SyncFileService {
         return repository.findSyncFileByFacilityIdAndFileName(facilityId, fileName);
     }
 
-    public List<SyncFile> findAllForFacilityAndDate(String facilityId){
-        return repository.findAllForFacilityAndDate(facilityId, UN_PROCESSED);
+    public List<SyncFile> findAllForCboProjectAndStatus(String cboProjectId){
+        return repository.findAllForCboProjectAndStatus(cboProjectId, UN_PROCESSED);
     }
 
-    private String createDirectory(String datimId) {
-        Path path = Paths.get(TEMP_SERVER_DIR + datimId + File.separator);
+    private String createDirectory(String cboProjectId) {
+        Path path = Paths.get(TEMP_SERVER_DIR + cboProjectId + File.separator);
         log.info("path {}", path);
         if(!Files.exists(path)) {
             try {
@@ -104,7 +104,7 @@ public class SyncFileService {
                 syncFile.setDecryptedFileName(new File(encryptedFileName).getName());
                 syncFile.setEncryptionKey(encryptionKey);
                 syncFile.setProcessed(UN_PROCESSED);
-                syncFile.setFacilityId(datimId);
+                syncFile.setCboProjectId(datimId);
                 syncFile.setHistoryId(historyId);
                 syncFile.setTrackerId(trackerId);
                 syncFile.setCreateDate(LocalDateTime.now());
@@ -119,9 +119,9 @@ public class SyncFileService {
         return message;
     }
 
-    private String getDecryptionKey(String facilityId, String encryptedText) throws IOException, InterruptedException {
-        String queryParams = String.format("?facilityId=%s&encryptedMsg=%s",
-                URLEncoder.encode(facilityId, java.nio.charset.StandardCharsets.UTF_8),
+    private String getDecryptionKey(String cboProjectId, String encryptedText) throws IOException, InterruptedException {
+        String queryParams = String.format("?cboProjectId=%s&encryptedMsg=%s",
+                URLEncoder.encode(cboProjectId, java.nio.charset.StandardCharsets.UTF_8),
                 URLEncoder.encode(encryptedText, java.nio.charset.StandardCharsets.UTF_8));
 
         String endpoint = env.getProperty("lamisplus.key-server-url") + queryParams;

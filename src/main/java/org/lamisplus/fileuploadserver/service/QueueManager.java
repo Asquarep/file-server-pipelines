@@ -5,13 +5,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.io.FileUtils;
 import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
 import org.lamisplus.fileuploadserver.repository.CentralPartnerMappingRepository;
 import org.lamisplus.fileuploadserver.repository.SyncFileRepository;
 import org.lamisplus.fileuploadserver.utils.AESUtil;
 import org.springframework.core.env.Environment;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.BadPaddingException;
@@ -26,12 +24,10 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
-import java.security.GeneralSecurityException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.spec.InvalidKeySpecException;
 import java.sql.*;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -56,7 +52,7 @@ public class QueueManager {
 
     private static String FACILITY_ID;
 
-    @Scheduled(fixedRate = 10000) //1,0000 milliseconds = 1 minutes
+//    @Scheduled(fixedRate = 10000) //1,0000 milliseconds = 1 minutes
     public void process() {
         log.info("Starting processing...");
         facilities = new ArrayList<>();
@@ -76,7 +72,7 @@ public class QueueManager {
             repository.saveAll(syncFiles);
         }
         syncFiles.parallelStream().forEach(syncFile-> {
-            /*FACILITY_ID = */syncFile.getFacilityId();
+            /*FACILITY_ID = */syncFile.getCboProjectId();
             processFile(syncFile);
         });
     }
@@ -88,8 +84,8 @@ public class QueueManager {
         String decryptionKey;
         String decryptedFileName = null;
         try {
-            decryptionKey = getDecryptionKey(syncFile.getFacilityId(), syncFile.getEncryptionKey());
-            log.info("Gotten decryption key for facility {}", syncFile.getFacilityId());
+            decryptionKey = getDecryptionKey(syncFile.getCboProjectId(), syncFile.getEncryptionKey());
+            log.info("Gotten decryption key for facility {}", syncFile.getCboProjectId());
 
             decryptedFileName = decryptFile(filePath.toString(), decryptionKey);
             log.info("Decrypted file ... {}", decryptedFileName);
@@ -138,7 +134,7 @@ public class QueueManager {
     }
     public Path getFileToProcess(SyncFile syncFile){
         if(syncFile != null){
-            return Path.of(TEMP_SERVER_DIR + File.separator +  syncFile.getFacilityId() + File.separator + syncFile.getDecryptedFileName());
+            return Path.of(TEMP_SERVER_DIR + File.separator +  syncFile.getCboProjectId() + File.separator + syncFile.getDecryptedFileName());
         }
         return null;
     }

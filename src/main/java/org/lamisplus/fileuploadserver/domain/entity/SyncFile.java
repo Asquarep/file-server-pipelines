@@ -1,6 +1,5 @@
 package org.lamisplus.fileuploadserver.domain.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -36,8 +35,8 @@ public class SyncFile {
     @Column(name = "processed", nullable = false)
     private Integer processed;
 
-    @Column(name = "facility_id", nullable = false)
-    private String facilityId;
+    @Column(name = "cbo_project_id", nullable = false)
+    private String cboProjectId;
 
     @Column(name = "history_id", nullable = false)
     private String historyId;
