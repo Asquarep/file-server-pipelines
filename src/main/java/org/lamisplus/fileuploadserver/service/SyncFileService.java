@@ -67,7 +67,7 @@ public class SyncFileService {
     }
 
     public SyncFile findByFacilityIdAndFileName(String facilityId, String fileName){
-        return repository.findSyncFileByFacilityIdAndFileName(facilityId, fileName);
+        return repository.findSyncFileByCboProjectIdAndFileName(facilityId, fileName);
     }
 
     public List<SyncFile> findAllForCboProjectAndStatus(String cboProjectId){

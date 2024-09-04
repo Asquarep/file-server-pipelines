@@ -77,6 +77,10 @@ public class QueueManager {
         });
     }
 
+    /**
+     *
+     * @param syncFile
+     */
     public void processFile(SyncFile syncFile){
         if(syncFile.getFileName().contains("meta_data"))return;
         //get file for processing...
@@ -117,6 +121,11 @@ public class QueueManager {
 
     }
 
+    /**
+     *
+     * @param syncFile
+     * @param e
+     */
     private void catchingError(SyncFile syncFile, Exception e){
         syncFile.setIngestErrorMessage(e.getMessage());
         syncFile.setProcessed(ERROR_WHILE_PROCESSING);
@@ -124,6 +133,12 @@ public class QueueManager {
         repository.save(syncFile);
     }
 
+
+    /**
+     *
+     * @param e
+     * @return
+     */
     private String getPrintStack(Exception e){
         StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
@@ -139,6 +154,14 @@ public class QueueManager {
         return null;
     }
 
+    /**
+     *
+     * @param facilityId
+     * @param encryptedText
+     * @return
+     * @throws IOException
+     * @throws InterruptedException
+     */
     private String getDecryptionKey(String facilityId, String encryptedText) throws IOException, InterruptedException {
         String queryParams = String.format("?facilityId=%s&encryptedMsg=%s",
                 URLEncoder.encode(facilityId, java.nio.charset.StandardCharsets.UTF_8),
@@ -157,6 +180,19 @@ public class QueueManager {
         return response.body();
     }
 
+    /**
+     *
+     * @param encryptedFileName
+     * @param decryptionKey
+     * @return
+     * @throws NoSuchPaddingException
+     * @throws IllegalBlockSizeException
+     * @throws NoSuchAlgorithmException
+     * @throws InvalidKeySpecException
+     * @throws BadPaddingException
+     * @throws IOException
+     * @throws InvalidKeyException
+     */
     private String decryptFile(String encryptedFileName, String decryptionKey)
             throws NoSuchPaddingException, IllegalBlockSizeException, NoSuchAlgorithmException,
             InvalidKeySpecException, BadPaddingException, IOException, InvalidKeyException {
@@ -191,12 +227,23 @@ public class QueueManager {
         }
     }
 
+    /**
+     *
+     * @param jsonFilePath
+     * @return
+     */
     private static String getTableName(String jsonFilePath) {
         String fileName = new File(jsonFilePath).getName();
         //remove the date and .json extension to get tableName
         return fileName.substring(0, fileName.length()-30);
     }
 
+
+    /**
+     *
+     * @param tableName
+     * @param jsonNodes
+     */
     private void saveToDatabase(String tableName, List<JsonNode> jsonNodes) {
         String selectSQL = buildSql(tableName, jsonNodes.get(0), SELECT_SQL);
         String insertSQL = buildSql(tableName, jsonNodes.get(0), INSERT_SQL);
@@ -225,6 +272,13 @@ public class QueueManager {
         }
     }
 
+    /**
+     *
+     * @param ps
+     * @param metaData
+     * @param valueNode
+     * @throws SQLException
+     */
     private void setParameterValue(PreparedStatement ps, ResultSetMetaData metaData, JsonNode valueNode) throws SQLException {
         int index = 1;
 
@@ -281,12 +335,25 @@ public class QueueManager {
             index++;
         }
     }
+
+    /**
+     *
+     * @param value
+     * @return
+     */
     private Boolean validateJsonNode(JsonNode value){
         if(value != null || value.asText().contains("null") || value.toString().trim().length()==0)
             return true;
         return false;
     }
 
+    /**
+     *
+     * @param tableName
+     * @param jsonNode
+     * @param sqlType
+     * @return
+     */
     private String buildSql(String tableName, JsonNode jsonNode, int sqlType) {
         StringBuilder columns = new StringBuilder();
         StringBuilder values = new StringBuilder();

@@ -14,7 +14,7 @@ spring:
   datasource:
     driver-class-name: org.postgresql.Driver
     username: postgres
-    password: emeka
+    password: admin
     url: jdbc:postgresql://localhost:5432/sync-file-server
     hibernate:
       ddl-auto: none
