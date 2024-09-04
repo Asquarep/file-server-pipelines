@@ -87,11 +87,11 @@ public class SyncFileService {
         return path.toString();
     }
 
-    public String importFile(byte[] data, String datimId, String encryptionKey,
+    public String importFile(byte[] data, String cboProjectId, String encryptionKey,
                              String fileName, String historyId, String trackerId) {
         String message = null;
         log.info("Initializing data import");
-        String encryptedFileName = createDirectory(datimId) + File.separator + fileName;
+        String encryptedFileName = createDirectory(cboProjectId) + File.separator + fileName;
         log.info("encryptedFileName {}", encryptedFileName);
 
         File inputFile = new File(encryptedFileName);
@@ -104,13 +104,15 @@ public class SyncFileService {
                 syncFile.setDecryptedFileName(new File(encryptedFileName).getName());
                 syncFile.setEncryptionKey(encryptionKey);
                 syncFile.setProcessed(UN_PROCESSED);
-                syncFile.setCboProjectId(datimId);
+                syncFile.setCboProjectId(cboProjectId);
                 syncFile.setHistoryId(historyId);
                 syncFile.setTrackerId(trackerId);
                 syncFile.setCreateDate(LocalDateTime.now());
                 syncFile.setId(java.util.UUID.randomUUID());
                 repository.save(syncFile);
                 message = "File saved successfully.";
+
+                log.info("success message: {}", message);
         }
         catch (Exception exception) {
             exception.printStackTrace();

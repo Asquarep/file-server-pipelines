@@ -24,6 +24,7 @@ public class SyncFileController {
                              @PathVariable("fileName") String fileName,
                              @PathVariable("generationKey") String generationKey,
                              @RequestBody byte[] data) {
+        log.info("file entering the importFile controller...");
         return service.importFile(data, cbo_project_id, generationKey, fileName, historyId, trackerId);
     }
 
