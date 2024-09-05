@@ -1,4 +1,4 @@
-package org.lamisplus.fileuploadserver.config;
+package org.nomis.fileserver.config;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

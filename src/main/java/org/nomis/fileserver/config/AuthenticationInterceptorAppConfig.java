@@ -1,6 +1,6 @@
-package org.lamisplus.fileuploadserver.config;
+package org.nomis.fileserver.config;
 
-import org.lamisplus.fileuploadserver.interceptor.AuthenticationInterceptor;
+import org.nomis.fileserver.interceptor.AuthenticationInterceptor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;

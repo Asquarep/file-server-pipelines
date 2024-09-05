@@ -1,4 +1,4 @@
-package org.lamisplus.fileuploadserver.utils;
+package org.nomis.fileserver.utils;
 
 import jakarta.xml.bind.DatatypeConverter;
 import org.springframework.stereotype.Component;

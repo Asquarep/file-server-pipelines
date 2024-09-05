@@ -1,4 +1,4 @@
-package org.lamisplus.fileuploadserver.domain.entity;
+package org.nomis.fileserver.domain.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;

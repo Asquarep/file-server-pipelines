@@ -1,4 +1,4 @@
-package org.lamisplus.fileuploadserver;
+package org.nomis.fileserver;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

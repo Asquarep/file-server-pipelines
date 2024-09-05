@@ -1,14 +1,11 @@
-package org.lamisplus.fileuploadserver.controller;
+package org.nomis.fileserver.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.lamisplus.fileuploadserver.domain.dto.CentralPartnerMappingProjection;
-import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
-import org.lamisplus.fileuploadserver.service.SyncFileService;
+import org.nomis.fileserver.domain.dto.CentralPartnerMappingProjection;
+import org.nomis.fileserver.service.SyncFileService;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
 
 @Slf4j

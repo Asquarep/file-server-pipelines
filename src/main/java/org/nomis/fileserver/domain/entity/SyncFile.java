@@ -1,4 +1,4 @@
-package org.lamisplus.fileuploadserver.domain.entity;
+package org.nomis.fileserver.domain.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -1,8 +1,8 @@
-package org.lamisplus.fileuploadserver.repository;
+package org.nomis.fileserver.repository;
 
 
-import org.lamisplus.fileuploadserver.domain.dto.CentralPartnerMappingProjection;
-import org.lamisplus.fileuploadserver.domain.entity.CentralPartnerMapping;
+import org.nomis.fileserver.domain.dto.CentralPartnerMappingProjection;
+import org.nomis.fileserver.domain.entity.CentralPartnerMapping;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;

@@ -1,14 +1,15 @@
-package org.lamisplus.fileuploadserver.service;
+package org.nomis.fileserver.service;
 
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
-import org.lamisplus.fileuploadserver.repository.CentralPartnerMappingRepository;
-import org.lamisplus.fileuploadserver.repository.SyncFileRepository;
-import org.lamisplus.fileuploadserver.utils.AESUtil;
+import org.nomis.fileserver.domain.entity.SyncFile;
+import org.nomis.fileserver.repository.CentralPartnerMappingRepository;
+import org.nomis.fileserver.repository.SyncFileRepository;
+import org.nomis.fileserver.utils.AESUtil;
+import org.nomis.fileserver.utils.ConstantUtil;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
@@ -33,8 +34,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static org.lamisplus.fileuploadserver.utils.ConstantUtil.*;
-
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -42,7 +41,7 @@ public class QueueManager {
 
     private final SyncFileRepository repository;
 
-    private final CentralPartnerMappingRepository  centralPartnerMappingRepository;
+    private final CentralPartnerMappingRepository centralPartnerMappingRepository;
     private final DataSource dataSource;
     private final Environment env;
     public static final String ALGORITHM = "AES";
@@ -56,12 +55,12 @@ public class QueueManager {
     public void process() {
         log.info("Starting processing...");
         facilities = new ArrayList<>();
-        List<SyncFile> syncFiles = repository.findAllSyncFilesByProcessed(UN_PROCESSED);
+        List<SyncFile> syncFiles = repository.findAllSyncFilesByProcessed(ConstantUtil.UN_PROCESSED);
         log.info("Starting processing... file size {}", syncFiles.size());
         //put on queue
         syncFiles = syncFiles.stream()
                 .map(syncFile -> {
-                    syncFile.setProcessed(QUEUED_FOR_PROCESSING);
+                    syncFile.setProcessed(ConstantUtil.QUEUED_FOR_PROCESSING);
                     return syncFile;
                 }).collect(Collectors.toList());
         if(syncFiles.isEmpty()) {
@@ -95,7 +94,7 @@ public class QueueManager {
             log.info("Decrypted file ... {}", decryptedFileName);
 
             //save file information
-            syncFile.setProcessed(PROCESSED);
+            syncFile.setProcessed(ConstantUtil.PROCESSED);
             repository.save(syncFile);
 
         } catch (IOException e) {
@@ -128,7 +127,7 @@ public class QueueManager {
      */
     private void catchingError(SyncFile syncFile, Exception e){
         syncFile.setIngestErrorMessage(e.getMessage());
-        syncFile.setProcessed(ERROR_WHILE_PROCESSING);
+        syncFile.setProcessed(ConstantUtil.ERROR_WHILE_PROCESSING);
         log.error("Error while decrypting is {}", e.getMessage());
         repository.save(syncFile);
     }
@@ -149,7 +148,7 @@ public class QueueManager {
     }
     public Path getFileToProcess(SyncFile syncFile){
         if(syncFile != null){
-            return Path.of(TEMP_SERVER_DIR + File.separator +  syncFile.getCboProjectId() + File.separator + syncFile.getDecryptedFileName());
+            return Path.of(ConstantUtil.TEMP_SERVER_DIR + File.separator +  syncFile.getCboProjectId() + File.separator + syncFile.getDecryptedFileName());
         }
         return null;
     }

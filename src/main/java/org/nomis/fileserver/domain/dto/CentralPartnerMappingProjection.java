@@ -1,4 +1,4 @@
-package org.lamisplus.fileuploadserver.domain.dto;
+package org.nomis.fileserver.domain.dto;
 
 public interface CentralPartnerMappingProjection {
     String getDatimId();

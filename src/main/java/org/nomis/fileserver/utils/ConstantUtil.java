@@ -1,4 +1,4 @@
-package org.lamisplus.fileuploadserver.utils;
+package org.nomis.fileserver.utils;
 
 import java.text.SimpleDateFormat;
 

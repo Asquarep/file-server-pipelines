@@ -1,14 +1,15 @@
-package org.lamisplus.fileuploadserver.service;
+package org.nomis.fileserver.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.lamisplus.fileuploadserver.domain.dto.CentralPartnerMappingProjection;
-import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
-import org.lamisplus.fileuploadserver.repository.CentralPartnerMappingRepository;
-import org.lamisplus.fileuploadserver.repository.SyncFileRepository;
-import org.lamisplus.fileuploadserver.utils.AESUtil;
+import org.nomis.fileserver.domain.dto.CentralPartnerMappingProjection;
+import org.nomis.fileserver.domain.entity.SyncFile;
+import org.nomis.fileserver.repository.CentralPartnerMappingRepository;
+import org.nomis.fileserver.repository.SyncFileRepository;
+import org.nomis.fileserver.utils.AESUtil;
+import org.nomis.fileserver.utils.ConstantUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
@@ -40,9 +41,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import static org.lamisplus.fileuploadserver.utils.ConstantUtil.TEMP_SERVER_DIR;
-import static org.lamisplus.fileuploadserver.utils.ConstantUtil.UN_PROCESSED;
-
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -71,11 +69,11 @@ public class SyncFileService {
     }
 
     public List<SyncFile> findAllForCboProjectAndStatus(String cboProjectId){
-        return repository.findAllForCboProjectAndStatus(cboProjectId, UN_PROCESSED);
+        return repository.findAllForCboProjectAndStatus(cboProjectId, ConstantUtil.UN_PROCESSED);
     }
 
     private String createDirectory(String cboProjectId) {
-        Path path = Paths.get(TEMP_SERVER_DIR + cboProjectId + File.separator);
+        Path path = Paths.get(ConstantUtil.TEMP_SERVER_DIR + cboProjectId + File.separator);
         log.info("path {}", path);
         if(!Files.exists(path)) {
             try {
@@ -103,7 +101,7 @@ public class SyncFileService {
                 syncFile.setFileName(new File(encryptedFileName).getName());
                 syncFile.setDecryptedFileName(new File(encryptedFileName).getName());
                 syncFile.setEncryptionKey(encryptionKey);
-                syncFile.setProcessed(UN_PROCESSED);
+                syncFile.setProcessed(ConstantUtil.UN_PROCESSED);
                 syncFile.setCboProjectId(cboProjectId);
                 syncFile.setHistoryId(historyId);
                 syncFile.setTrackerId(trackerId);

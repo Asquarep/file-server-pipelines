@@ -1,4 +1,4 @@
-package org.lamisplus.fileuploadserver.interceptor;
+package org.nomis.fileserver.interceptor;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

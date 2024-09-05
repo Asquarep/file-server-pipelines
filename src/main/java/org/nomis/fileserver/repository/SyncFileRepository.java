@@ -1,6 +1,6 @@
-package org.lamisplus.fileuploadserver.repository;
+package org.nomis.fileserver.repository;
 
-import org.lamisplus.fileuploadserver.domain.entity.SyncFile;
+import org.nomis.fileserver.domain.entity.SyncFile;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 

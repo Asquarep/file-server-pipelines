@@ -1,4 +1,4 @@
-package org.lamisplus.fileuploadserver.utils;
+package org.nomis.fileserver.utils;
 
 import lombok.SneakyThrows;
 import org.apache.tomcat.util.http.fileupload.IOUtils;

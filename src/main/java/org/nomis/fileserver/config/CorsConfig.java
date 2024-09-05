@@ -1,4 +1,4 @@
-package org.lamisplus.fileuploadserver.config;
+package org.nomis.fileserver.config;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
