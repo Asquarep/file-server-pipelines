@@ -11,6 +11,7 @@ import org.nomis.fileserver.repository.SyncFileRepository;
 import org.nomis.fileserver.utils.AESUtil;
 import org.nomis.fileserver.utils.ConstantUtil;
 import org.springframework.core.env.Environment;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.BadPaddingException;
@@ -41,7 +42,7 @@ public class QueueManager {
 
     private final SyncFileRepository repository;
 
-    private final CentralPartnerMappingRepository centralPartnerMappingRepository;
+
     private final DataSource dataSource;
     private final Environment env;
     public static final String ALGORITHM = "AES";
@@ -51,7 +52,7 @@ public class QueueManager {
 
     private static String FACILITY_ID;
 
-//    @Scheduled(fixedRate = 10000) //1,0000 milliseconds = 1 minutes
+   @Scheduled(fixedRate = 10000) //1,0000 milliseconds = 1 minutes
     public void process() {
         log.info("Starting processing...");
         facilities = new ArrayList<>();
