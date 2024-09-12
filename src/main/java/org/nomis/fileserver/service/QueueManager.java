@@ -166,6 +166,7 @@ public class QueueManager {
         String queryParams = String.format("?facilityId=%s&encryptedMsg=%s",
                 URLEncoder.encode(facilityId, java.nio.charset.StandardCharsets.UTF_8),
                 URLEncoder.encode(encryptedText, java.nio.charset.StandardCharsets.UTF_8));
+        log.info("Encrypted Text: {}", encryptedText);
 
         String endpoint = env.getProperty("lamisplus.key-server-url") + queryParams;
 
@@ -197,8 +198,10 @@ public class QueueManager {
             throws NoSuchPaddingException, IllegalBlockSizeException, NoSuchAlgorithmException,
             InvalidKeySpecException, BadPaddingException, IOException, InvalidKeyException {
         String decryptedFileName = encryptedFileName.replace(".json", "_decrypted.json");
+        log.info("Key: {}", decryptionKey);
         SecretKey secretKey = AESUtil.getPrivateAESKeyFromDB(decryptionKey);
         log.info("started decrypting "+ new File(decryptedFileName).getName());
+        log.info("File name: {}", encryptedFileName);
         AESUtil.decryptFile(ALGORITHM, secretKey, AESUtil.generateIv(),
                 new File(encryptedFileName), new File(decryptedFileName));
         log.info("done decrypting...");

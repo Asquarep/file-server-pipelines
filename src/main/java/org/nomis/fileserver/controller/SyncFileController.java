@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.nomis.fileserver.domain.entity.SyncFile;
 import org.nomis.fileserver.service.SyncFileService;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @Slf4j
@@ -15,12 +14,13 @@ import java.util.List;
 public class SyncFileController {
     private final SyncFileService service;
 
-    @PostMapping(value = "/import/{cbo_project_id}/{historyId}/{trackerId}/{fileName}/{generationKey}")
+//    @PostMapping(value = "/import/{cbo_project_id}/{historyId}/{trackerId}/{fileName}/{generationKey}")
+    @PostMapping(value = "/import/{cbo_project_id}/{historyId}/{trackerId}/{fileName}")
     public String importFile(@PathVariable("cbo_project_id") String cbo_project_id,
                              @PathVariable("historyId") String historyId,
                              @PathVariable("trackerId") String trackerId,
                              @PathVariable("fileName") String fileName,
-                             @PathVariable("generationKey") String generationKey,
+                             @RequestParam("generationKey") String generationKey,
                              @RequestBody byte[] data) {
         log.info("file entering the importFile controller...");
         return service.importFile(data, cbo_project_id, generationKey, fileName, historyId, trackerId);
