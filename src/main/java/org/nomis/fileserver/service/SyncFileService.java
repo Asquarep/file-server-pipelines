@@ -126,7 +126,7 @@ public class SyncFileService {
                 URLEncoder.encode(cboProjectId, java.nio.charset.StandardCharsets.UTF_8),
                 URLEncoder.encode(encryptedText, java.nio.charset.StandardCharsets.UTF_8));
 
-        String endpoint = env.getProperty("lamisplus.key-server-url") + queryParams;
+        String endpoint = env.getProperty("nomis.key-server-url") + queryParams;
 
         HttpClient httpClient = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
